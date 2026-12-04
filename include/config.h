@@ -29,4 +29,14 @@
 #define TEMP_CALOR      27
 #define TEMP_FRIO       17
 
+// Buzzer no Pino 17 (PB3 / OC2A)
+#define BUZZER_PASSIVE  1   // 1 = passivo (melodias Timer2) | 0 = ativo (beeps simples)
+
+// Configuração Wi-Fi e Backend (Fase 4)
+#define WIFI_SSID           "Catiphone"
+#define WIFI_PASS           "31415926"
+#define SERVER_IP           "172.20.10.3"  // Atualiza se mudares para hotspot/casa
+#define SERVER_PORT         5001
+#define SEND_INTERVAL_LOOPS 37                // ~15s para testar (usa 150 para ~1 min)
+
 #endif
