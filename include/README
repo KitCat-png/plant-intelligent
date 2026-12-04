@@ -1,6 +1,6 @@
 # Plant Intelligent 🌱
 
-Sistema embebido de monitorização inteligente de plantas com personalidade estilo **Tamagotchi**, desenvolvido em **C *bare-metal* (`avr-libc`)** num microcontrolador **ATmega328P-PU** autónomo em breadboard, com envio de telemetria via **ESP-01S**, backend **Flask + SQLite**, notificações push via **ntfy.sh** e **Dashboard Web retro em pixel-art**.
+Sistema embebido de monitorização inteligente de plantas com personalidade estilo **Tamagotchi**, desenvolvido em **C *bare-metal* (`avr-libc`)** num microcontrolador **ATmega328P-PU** autónomo em breadboard, com envio de telemetria via **ESP-01S**, backend **Flask + SQLite** e **Dashboard Web retro em pixel-art**.
 
 ---
 
@@ -12,8 +12,7 @@ Sistema embebido de monitorização inteligente de plantas com personalidade est
 * **Feedback por hardware independente:**
   * LED de estado (*heartbeat*) a **1 Hz exatos** gerado por hardware via **Timer1 (CTC / `OC1A`)**.
   * **Buzzer passivo** controlado por **Timer2 (CTC / `OC2A`)** com melodia de arranque e avisos sonoros na transição para estados de alerta (respeitando silêncio em modo `NOITE`).
-* **Conectividade Wi-Fi e Backend local:** envio periódico de telemetria em JSON via `HTTP POST` (ESP-01S) para um servidor Flask com persistência em **SQLite**.
-* **Alertas sem criação de contas:** notificações push automáticas via **ntfy.sh** com *cooldown* de 4 horas por tipo de alerta para evitar spam.
+* **Conectividade Wi-Fi e Backend local:** envio periódico de telemetria em JSON via `HTTP POST` (ESP-01S) para um servidor Flask com persistência em **SQLite** e registo local de alertas (com *cooldown* de 4 horas por tipo).
 * **Dashboard Web Retro/Pixel-Art:** consola Tamagotchi animada ao vivo, cartões de telemetria, barras segmentadas, gráfico de histórico interativo (`1H`, `6H`, `24H`, `7D`) e diário de alertas com atualização automática.
 
 ---
@@ -35,16 +34,16 @@ Sistema embebido de monitorização inteligente de plantas com personalidade est
           ▼
    ┌──────────────┐   HTTP POST (JSON)   ┌─────────────────────┐
    │   ESP-01S    ├─────────────────────►│  Flask API (:5001)  │
-   └──────────────┘     Wi-Fi 2.4 GHz    └──┬───────────────┬──┘
-                                            │               │
-                                            ▼               ▼
-                                     ┌────────────┐  ┌─────────────┐
-                                     │   SQLite   │  │   ntfy.sh   │
-                                     │ (plant.db) │  │ Push Alerts │
-                                     └──────┬─────┘  └─────────────┘
-                                            │
-                                            ▼
-                                 ┌─────────────────────┐
-                                 │ Dashboard Web Retro │
-                                 │  (Browser / Mobile) │
-                                 └─────────────────────┘
+   └──────────────┘     Wi-Fi 2.4 GHz    └──────────┬──────────┘
+                                                    │
+                                                    ▼
+                                             ┌────────────┐
+                                             │   SQLite   │
+                                             │ (plant.db) │
+                                             └──────┬─────┘
+                                                    │
+                                                    ▼
+                                         ┌─────────────────────┐
+                                         │ Dashboard Web Retro │
+                                         │  (Browser / Mobile) │
+                                         └─────────────────────┘

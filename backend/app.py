@@ -1,23 +1,19 @@
 import sqlite3
-import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
-from flask import Flask, jsonify, request
 from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
 DB_PATH = Path(__file__).parent / "plant.db"
 
-# Muda para um nome único teu (usa o mesmo nome na app ntfy)
-NTFY_TOPIC = "plant-intelligent1234"
-ALERT_COOLDOWN_MINUTES = 240  # 4 horas entre alertas iguais (evita spam)
+ALERT_COOLDOWN_MINUTES = 240  # 4 horas entre alertas iguais (evita registos repetidos)
 
 ALERT_MESSAGES = {
-    "SEDE": ("Tenho sede! Rega-me por favor (solo a {soil_pct}%).", "droplet"),
-    "ENCHARCADO": ("Glub glub... agua a mais! Solo encharcado a {soil_pct}%.", "ocean"),
-    "CALOR": ("Esta demasiado calor aqui! ({temp} C)", "thermometer"),
-    "FRIO": ("Brrr, estou com frio! ({temp} C)", "snowflake"),
+    "SEDE": "Tenho sede! Rega-me por favor (solo a {soil_pct}%).",
+    "ENCHARCADO": "Glub glub... agua a mais! Solo encharcado a {soil_pct}%.",
+    "CALOR": "Esta demasiado calor aqui! ({temp} C)",
+    "FRIO": "Brrr, estou com frio! ({temp} C)",
 }
 
 
@@ -53,7 +49,7 @@ def init_db():
         """)
 
 
-def maybe_send_alert(conn, mood, data):
+def maybe_log_alert(conn, mood, data):
     if mood not in ALERT_MESSAGES:
         return False
 
@@ -68,30 +64,18 @@ def maybe_send_alert(conn, mood, data):
         if now - last_sent < timedelta(minutes=ALERT_COOLDOWN_MINUTES):
             return False
 
-    template, tag = ALERT_MESSAGES[mood]
-    message = template.format(**data)
-
-    try:
-        req = urllib.request.Request(
-            f"https://ntfy.sh/{NTFY_TOPIC}",
-            data=message.encode("utf-8"),
-            headers={
-                "Title": "Plant Intelligent",
-                "Tags": tag,
-            },
-            method="POST",
-        )
-        urllib.request.urlopen(req, timeout=5)
-    except Exception as e:
-        print(f"[ntfy] Erro ao enviar notificacao: {e}")
-        return False
-
+    message = ALERT_MESSAGES[mood].format(**data)
     conn.execute(
         "INSERT INTO alerts (created_at, mood, message) VALUES (?, ?, ?)",
         (now.isoformat(timespec="seconds"), mood, message),
     )
-    print(f"[ntfy] Alerta enviado ({mood}): {message}")
+    print(f"[ALERTA] ({mood}): {message}")
     return True
+
+
+@app.route("/")
+def index():
+    return render_template("index.html")
 
 
 @app.route("/api/readings", methods=["POST"])
@@ -123,13 +107,13 @@ def add_reading():
                 mood,
             ),
         )
-        alert_sent = maybe_send_alert(conn, mood, data)
+        alert_logged = maybe_log_alert(conn, mood, data)
 
     print(
         f"[OK] {now_iso} | T={data['temp']}C H={data['air_hum']}% "
         f"P={data['pressure']}hPa L={data['lux']}lx Solo={data['soil_pct']}% ({mood})"
     )
-    return jsonify({"status": "ok", "alert_sent": alert_sent}), 201
+    return jsonify({"status": "ok", "alert_logged": alert_logged}), 201
 
 
 @app.route("/api/readings/latest", methods=["GET"])
@@ -157,9 +141,6 @@ def list_alerts():
         rows = conn.execute("SELECT * FROM alerts ORDER BY id DESC LIMIT 20").fetchall()
     return jsonify([dict(r) for r in rows])
 
-@app.route("/")
-def index():
-    return render_template("index.html")
 
 if __name__ == "__main__":
     init_db()
