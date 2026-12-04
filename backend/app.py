@@ -3,6 +3,7 @@ import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
@@ -156,6 +157,9 @@ def list_alerts():
         rows = conn.execute("SELECT * FROM alerts ORDER BY id DESC LIMIT 20").fetchall()
     return jsonify([dict(r) for r in rows])
 
+@app.route("/")
+def index():
+    return render_template("index.html")
 
 if __name__ == "__main__":
     init_db()
