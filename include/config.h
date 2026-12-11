@@ -33,9 +33,9 @@
 #define BUZZER_PASSIVE  1   // 1 = passivo (melodias Timer2) | 0 = ativo (beeps simples)
 
 // Configuração Wi-Fi e Backend (Fase 4)
-#define WIFI_SSID           "Catiphone"
-#define WIFI_PASS           "31415926"
-#define SERVER_IP           "172.20.10.3"  // Atualiza se mudares para hotspot/casa
+#define WIFI_SSID           "wifi"
+#define WIFI_PASS           "password"
+#define SERVER_IP           "ip"  // Atualizar conforme a rede (ipconfig getifaddr en0)
 #define SERVER_PORT         5001
 #define SEND_INTERVAL_LOOPS 37                // ~15s para testar (usa 150 para ~1 min)
 
