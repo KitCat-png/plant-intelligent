@@ -1,3 +1,10 @@
+/*
+ * Plant Intelligent — Retro Handheld / CRT Pixel-Art Dashboard Stylesheet.
+ * Uses CSS custom properties for a cohesive dark-OLED aesthetic, beveled pixel boxes,
+ * simulated CRT scanlines, and responsive CSS Grid layouts.
+ */
+
+/* Theme color tokens (matching OLED phosphor green & semantic sensor/mood colors) */
 :root {
   --bg: #121716;
   --shell: #1d2624;
@@ -17,6 +24,7 @@
 
 * { box-sizing: border-box; }
 
+/* Base page layout with subtle 16x16 dotted background pattern */
 body {
   margin: 0;
   min-height: 100vh;
@@ -39,7 +47,7 @@ body {
   gap: 20px;
 }
 
-/* Moldura pixel-art */
+/* Chunky 8-bit beveled card frame (hard offset shadows, no blur) */
 .pixel-box {
   background: var(--shell);
   border: 4px solid var(--shell-lo);
@@ -50,7 +58,7 @@ body {
   padding: 16px;
 }
 
-/* Cabeçalho */
+/* --- Top Header & Connection Status Bar --- */
 .topbar {
   display: flex;
   flex-wrap: wrap;
@@ -92,6 +100,7 @@ body {
   color: var(--muted);
 }
 
+/* Status indicator LED: blinking green (online), amber (stale), red (offline) */
 .led {
   width: 10px;
   height: 10px;
@@ -107,6 +116,7 @@ body {
   50% { opacity: 0.35; }
 }
 
+/* Tactile arcade-style buttons and chart filter tabs */
 .btn {
   font-family: 'Press Start 2P', monospace;
   font-size: 10px;
@@ -123,7 +133,7 @@ body {
 .btn.tab { background: #182220; color: var(--muted); }
 .btn.tab.active { background: var(--green-dim); color: #fff; border-color: var(--green); }
 
-/* Zona Hero: Consola Tamagotchi + Métricas */
+/* --- Hero Layout: Fixed-width Tamagotchi Console + Fluid Telemetry Grid --- */
 .hero-grid {
   display: grid;
   grid-template-columns: 340px 1fr;
@@ -131,11 +141,12 @@ body {
   align-items: stretch;
 }
 
+/* Stack vertically on tablets and phones */
 @media (max-width: 840px) {
   .hero-grid { grid-template-columns: 1fr; }
 }
 
-/* Consola OLED */
+/* --- Virtual OLED Tamagotchi Console --- */
 .tamagotchi-card {
   display: flex;
   flex-direction: column;
@@ -165,6 +176,7 @@ body {
   overflow: hidden;
 }
 
+/* Non-interactive CRT scanline overlay across the virtual OLED screen */
 .oled-screen::after {
   content: "";
   position: absolute;
@@ -190,6 +202,7 @@ body {
   z-index: 1;
 }
 
+/* Scale 32x32 sprite canvas 6x without blurry bilinear smoothing */
 #petCanvas {
   width: 192px;
   height: 192px;
@@ -219,6 +232,7 @@ body {
   align-items: center;
 }
 
+/* 12-segment LED meter bars (soil hydration and ambient light) */
 .bars {
   display: flex;
   flex-direction: column;
@@ -256,7 +270,7 @@ body {
 .seg.on-red    { background: var(--red); }
 .seg.on-blue   { background: var(--blue); }
 
-/* Cartões de Sensores */
+/* --- Real-Time Sensor Cards Grid --- */
 .sensors-panel {
   display: flex;
   flex-direction: column;
@@ -306,7 +320,7 @@ body {
   color: var(--muted);
 }
 
-/* Histórico (Gráfico Pixel) */
+/* --- Historical Readings Chart & Hover Tooltip --- */
 .chart-header {
   display: flex;
   flex-wrap: wrap;
@@ -345,6 +359,7 @@ body {
   color: var(--muted);
 }
 
+/* Floating readout box positioned dynamically on canvas mousemove */
 .tooltip {
   position: absolute;
   pointer-events: none;
@@ -358,7 +373,7 @@ body {
   z-index: 5;
 }
 
-/* Log de Alertas */
+/* --- Scrollable Alert Diary List --- */
 .alerts-list {
   list-style: none;
   margin: 12px 0 0;
